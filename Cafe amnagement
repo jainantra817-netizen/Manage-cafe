@@ -1,0 +1,112 @@
+import time
+from datetime import datetime
+
+print("=" * 55)
+print("☕ WELCOME TO THE CRUNCH CAFE ☕".center(55))
+print("=" * 55)
+
+# Regular Items alag dictionary mein
+items = {
+    1: {"name": "Coffee", "price": 80},
+    2: {"name": "Burger", "price": 120},
+    3: {"name": "Sandwich", "price": 90},
+}
+
+# Combo Offers alag dictionary mein
+combos = {
+    4: {"name": "Coffee + Sandwich", "price": 150},
+    5: {"name": "Burger + Cold Drink", "price": 130},
+}
+
+print("\n✨ --- MENU (REGULAR ITEMS) --- ✨")
+print(f"{'Item Code':<12} {'Item Name':<28} {'Price':<10}")
+print("-" * 55)
+for code, info in items.items():
+    print(f"{f'[{code}]':<12} {info['name']:<28} Rs. {info['price']}")
+
+print("\n🎉 --- COMBO OFFERS (Max 2 Allowed) --- 🎉")
+print(f"{'Combo Code':<12} {'Combo Name':<28} {'Price':<10}")
+print("-" * 55)
+for code, info in combos.items():
+    print(f"{f'[{code}]':<12} {info['name']:<28} Rs. {info['price']}")
+print("=" * 55)
+
+# Order track karne ke liye bhi do alag dictionaries
+ordered_items = {}
+ordered_combos = {}
+combo_count = 0
+
+while True:
+    try:
+        choice = int(input("\n👉 Enter code to order (0 to Finish / Generate Bill): "))
+    except ValueError:
+        print("❌ Invalid input! Please enter numbers only.")
+        continue
+
+    if choice == 0:
+        print("\n⌛ Processing your bill, please wait...")
+        time.sleep(1)
+        break
+    elif choice in items:
+        ordered_items[choice] = ordered_items.get(choice, 0) + 1
+        print(f"✅ {items[choice]['name']} added successfully!")
+    elif choice in combos:
+        if combo_count >= 2:
+            print("❌ Sorry! Maximum 2 combos allowed per order.")
+            continue
+        combo_count += 1
+        ordered_combos[choice] = ordered_combos.get(choice, 0) + 1
+        print(f"🎁 {combos[choice]['name']} combo added! (Combos: {combo_count}/2)")
+    else:
+        print("❌ Invalid choice! Please select a valid code from the menu.")
+
+# --- FINAL BILL GENERATION ---
+print("\n" + "=" * 55)
+print("🧾 TAX INVOICE / FINAL BILL 🧾".center(55))
+print(f"Date & Time: {datetime.now().strftime('%d-%m-%Y %I:%M %p')}".center(55))
+print("=" * 55)
+
+if not ordered_items and not ordered_combos:
+    print("No items ordered.".center(55))
+    print("=" * 55)
+else:
+    print(f"{'Description':<25} {'Qty':<6} {'Rate':<10} {'Amount':<10}")
+    print("-" * 55)
+
+    items_total = 0
+    if ordered_items:
+        print("[ Regular Items ]")
+        for code, qty in ordered_items.items():
+            name = items[code]["name"]
+            rate = items[code]["price"]
+            amount = rate * qty
+            items_total += amount
+            print(f"{name:<25} {qty:<6} Rs. {rate:<6} Rs. {amount:<6}")
+
+    combos_total = 0
+    if ordered_combos:
+        if ordered_items:
+            print("-" * 55)
+        print("[ Combo Offers ]")
+        for code, qty in ordered_combos.items():
+            name = combos[code]["name"]
+            rate = combos[code]["price"]
+            amount = rate * qty
+            combos_total += amount
+            print(f"{name:<25} {qty:<6} Rs. {rate:<6} Rs. {amount:<6}")
+
+    subtotal = items_total + combos_total
+    gst = round(subtotal * 0.05, 2)
+    grand_total = round(subtotal + gst, 2)
+
+    print("-" * 55)
+    print(f"{'Items Total':<42} Rs. {items_total:.2f}")
+    print(f"{'Combos Total (' + str(combo_count) + '/2)':<42} Rs. {combos_total:.2f}")
+    print(f"{'Subtotal':<42} Rs. {subtotal:.2f}")
+    print(f"{'CGST (2.5%)':<42} Rs. {gst / 2:.2f}")
+    print(f"{'SGST (2.5%)':<42} Rs. {gst / 2:.2f}")
+    print("=" * 55)
+    print(f"{'🎉 GRAND TOTAL TO PAY':<42} Rs. {grand_total:.2f}")
+    print("=" * 55)
+
+print("💖 Thank you! Visit Again. Have a wonderful day! 💖\n".center(55))
